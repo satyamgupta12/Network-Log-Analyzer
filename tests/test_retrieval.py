@@ -1,0 +1,59 @@
+
+from log_analyzer.parser import parse_log
+from log_analyzer.retrieval import LogRetriever
+from log_analyzer.vector_store import LogVectorStore
+
+
+class FakeEmbedder:
+    def embed_query(self, query: str) -> list[float]:
+        return [1.0] + [0.0] * 383
+
+
+def test_retrieve_logs_with_metadata_filter(tmp_path):
+    logs = [
+        parse_log(
+            "2026-11-27T09:15:22Z R1 "
+            "%LINK-3-UPDOWN: Interface GigabitEthernet0/1 down"
+        ),
+        parse_log(
+            "2026-11-27T09:16:22Z R1 "
+            "%LINK-2-UPDOWN: Interface GigabitEthernet0/2 down"
+        ),
+        parse_log(
+            "2026-11-27T09:17:22Z SW1 "
+            "%LINK-1-UPDOWN: Interface FastEthernet0/1 down"
+        ),
+    ]
+
+    vectors = [
+        [1.0] + [0.0] * 383,
+        [1.0] + [0.0] * 383,
+        [1.0] + [0.0] * 383,
+    ]
+
+    store = LogVectorStore(
+        storage_path=str(tmp_path / "qdrant"),
+    )
+
+    try:
+        store.store_logs(logs, vectors)
+
+        retriever = LogRetriever(
+            embedder=FakeEmbedder(),
+            vector_store=store,
+        )
+
+        results = retriever.retrieve(
+            query="Why did the network interface go down?",
+            limit=5,
+            hostname="R1",
+            max_severity=2,
+        )
+
+        assert len(results) == 1
+        assert results[0].log.hostname == "R1"
+        assert results[0].log.severity == 2
+        assert isinstance(results[0].score, float)
+
+    finally:
+        store.close()
