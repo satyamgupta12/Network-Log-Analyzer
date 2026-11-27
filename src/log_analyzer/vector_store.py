@@ -1,0 +1,138 @@
+
+from pathlib import Path
+from uuid import uuid4
+
+
+from qdrant_client import QdrantClient, models
+
+from log_analyzer.models import NetworkLog
+
+
+class LogVectorStore:
+    def __init__(
+        self,
+        storage_path: str = "data/qdrant",
+        collection_name: str = "network_logs",
+        vector_size: int = 384,
+    ):
+        self.storage_path = Path(storage_path)
+        self.storage_path.mkdir(parents=True, exist_ok=True)
+
+        self.collection_name = collection_name
+        self.vector_size = vector_size
+
+        self.client = QdrantClient(
+            path=str(self.storage_path)
+        )
+
+        if not self.client.collection_exists(
+            collection_name=self.collection_name
+        ):
+            self.client.create_collection(
+                collection_name=self.collection_name,
+                vectors_config=models.VectorParams(
+                    size=self.vector_size,
+                    distance=models.Distance.COSINE,
+                ),
+            )
+
+    def store_logs(
+        self,
+        logs: list[NetworkLog],
+        vectors: list[list[float]],
+    ) -> int:
+        if len(logs) != len(vectors):
+            raise ValueError(
+                "Each log must have exactly one embedding."
+            )
+
+        if not logs:
+            return 0
+
+        points = []
+
+        for log, vector in zip(logs, vectors):
+            points.append(
+                models.PointStruct(
+                    id=str(uuid4()),
+                    vector=vector,
+                    payload=log.model_dump(mode="json"),
+                )
+            )
+
+        self.client.upsert(
+            collection_name=self.collection_name,
+            points=points,
+        )
+
+        return len(points)
+
+    
+    def search(
+        self,
+        query_vector: list[float],
+        limit: int = 5,
+        hostname: str | None = None,
+        facility: str | None = None,
+        min_severity: int | None = None,
+        max_severity: int | None = None,
+    ):
+        # Validate severity levels.
+        for severity in (min_severity, max_severity):
+            if severity is not None and not 0 <= severity <= 7:
+                raise ValueError("Severity must be between 0 and 7.")
+
+        if (
+            min_severity is not None
+            and max_severity is not None
+            and min_severity > max_severity
+        ):
+            raise ValueError("min_severity cannot exceed max_severity.")
+
+        # Build Qdrant metadata filters.
+        conditions = []
+
+        if hostname is not None:
+            conditions.append(
+                models.FieldCondition(
+                    key="hostname",
+                    match=models.MatchValue(value=hostname),
+                )
+            )
+
+        if facility is not None:
+            conditions.append(
+                models.FieldCondition(
+                    key="facility",
+                    match=models.MatchValue(value=facility),
+                )
+            )
+
+        if min_severity is not None or max_severity is not None:
+            conditions.append(
+                models.FieldCondition(
+                    key="severity",
+                    range=models.Range(
+                        gte=min_severity,
+                        lte=max_severity,
+                    ),
+                )
+            )
+
+        query_filter = (
+            models.Filter(must=conditions)
+            if conditions
+            else None
+        )
+
+        results = self.client.query_points(
+            collection_name=self.collection_name,
+            query=query_vector,
+            query_filter=query_filter,
+            limit=limit,
+            with_payload=True,
+        )
+
+        return results.points
+    def close(self):
+        self.client.close()

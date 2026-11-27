@@ -1,0 +1,4 @@
+2026-11-27T09:15:22Z R1 %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+2026-11-27T09:16:05Z R1 %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
+2026-11-27T09:18:30Z SW1 %LINK-3-UPDOWN: Interface FastEthernet0/2, changed state to up
+2026-11-27T09:20:10Z FW1 %SEC-4-IPACCESSLOGP: Denied tcp 192.168.1.10 -> 10.0.0.5
