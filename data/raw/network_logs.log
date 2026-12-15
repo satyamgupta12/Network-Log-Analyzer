@@ -2,3 +2,11 @@
 2026-11-27T09:16:05Z R1 %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
 2026-11-27T09:18:30Z SW1 %LINK-3-UPDOWN: Interface FastEthernet0/2, changed state to up
 2026-11-27T09:20:10Z FW1 %SEC-4-IPACCESSLOGP: Denied tcp 192.168.1.10 -> 10.0.0.5
+2026-11-27T09:22:10Z R2 %BGP-5-ADJCHANGE: neighbor 10.0.0.2 Down BGP state changed from Established to Idle
+2026-11-27T09:22:45Z R2 %BGP-5-ADJCHANGE: neighbor 10.0.0.2 Up BGP state changed from Idle to Established
+2026-11-27T09:24:00Z R3 %OSPF-5-ADJCHG: Process 1, neighbor 10.0.0.3 on GigabitEthernet0/0 changed state to DOWN
+2026-11-27T09:24:30Z R3 %OSPF-5-ADJCHG: Process 1, neighbor 10.0.0.3 on GigabitEthernet0/0 adjacency restored to FULL
+2026-11-27T09:26:10Z R2 %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to down
+2026-11-27T09:27:05Z R2 %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to up
+2026-11-27T09:29:15Z SW2 %SEC_LOGIN-4-LOGIN_FAILED: Login failed for user admin from 192.168.1.50 via SSH
+2026-11-27T09:30:20Z SW2 %SEC_LOGIN-5-LOGIN_SUCCESS: Login successful for user netops from 192.168.1.20 via SSH

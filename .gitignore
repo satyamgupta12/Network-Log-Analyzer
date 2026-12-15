@@ -22,3 +22,10 @@ data/qdrant/
 # Python build files
 dist/
 build/
+
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/qdrant/
+data/qdrant_e2e/
