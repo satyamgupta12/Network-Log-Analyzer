@@ -1,46 +1,56 @@
 
 {
   "dataset_name": "network_log_rag_golden_dataset",
-  "version": "1.0",
+  "version": "1.1",
   "cases": [
-    {
-      "id": "EVAL-001",
-      "category": "interface_failure",
-      "question": "Which devices experienced interface failures, and what evidence supports that?",
-      "expected_log_ids": [
-  	"R1_UPDOWN_DOWN_091522",
-  	"R1_UPDOWN_DOWN_091605"
-],
-      "reference_answer": "R1 experienced an interface failure on GigabitEthernet0/1. Both the physical link and line protocol changed state to down.",
-      "answer_must_include": [
-        "R1",
-        "GigabitEthernet0/1",
-        "down"
-      ],
-      "answer_must_not_include": [
-        "SW1 experienced an interface failure",
-        "FW1 experienced an interface failure"
-      ],
-      "evaluate_retrieval": true
-    },
-    {
-      "id": "EVAL-002",
-      "category": "interface_recovery",
-      "question": "Which device reported an interface coming up, and which interface was it?",
-      "expected_log_ids": [
- 	 "SW1_UPDOWN_UP_091830"
-],
-      "reference_answer": "SW1 reported FastEthernet0/2 changing state to up.",
-      "answer_must_include": [
-        "SW1",
-        "FastEthernet0/2",
-        "up"
-      ],
-      "answer_must_not_include": [
-        "FastEthernet0/2 went down"
-      ],
-      "evaluate_retrieval": true
-    },
+    
+{
+  "id": "EVAL-001",
+  "category": "interface_failure",
+  "question": "Which devices reported interface-down events, and which interfaces were affected?",
+  "expected_log_ids": [
+    "R1_UPDOWN_DOWN_091522",
+    "R1_UPDOWN_DOWN_091605",
+    "R2_UPDOWN_DOWN_092610"
+  ],
+  "reference_answer": "R1 reported physical link and line protocol down events on GigabitEthernet0/1. R2 reported an interface-down event on GigabitEthernet0/2.",
+  "answer_must_include": [
+    "R1",
+    "R2",
+    "GigabitEthernet0/1",
+    "GigabitEthernet0/2",
+    "down"
+  ],
+  "answer_must_not_include": [
+    "SW1 experienced an interface failure",
+    "FW1 experienced an interface failure"
+  ],
+  "evaluate_retrieval": true
+}
+,
+    
+{
+  "id": "EVAL-002",
+  "category": "interface_recovery",
+  "question": "Which devices reported interfaces changing state to up, and which interfaces were involved?",
+  "expected_log_ids": [
+    "SW1_UPDOWN_UP_091830",
+    "R2_UPDOWN_UP_092705"
+  ],
+  "reference_answer": "SW1 reported FastEthernet0/2 changing state to up. R2 reported GigabitEthernet0/2 changing state to up.",
+  "answer_must_include": [
+    "SW1",
+    "R2",
+    "FastEthernet0/2",
+    "GigabitEthernet0/2",
+    "up"
+  ],
+  "answer_must_not_include": [
+    "FastEthernet0/2 went down"
+  ],
+  "evaluate_retrieval": true
+}
+,
     {
       "id": "EVAL-003",
       "category": "security_event",
@@ -108,8 +118,9 @@
     "Idle"
   ],
   "answer_must_not_include": [
-    "BGP session successfully established"
-  ],
+  "BGP neighbor 10.0.0.2 never went down",
+  "BGP neighbor went down on R3"
+],
   "evaluate_retrieval": true
 },
 {
@@ -145,8 +156,9 @@
     "DOWN"
   ],
   "answer_must_not_include": [
-    "OSPF adjacency was restored"
-  ],
+  "OSPF neighbor 10.0.0.3 never went down",
+  "OSPF adjacency went down on R2"
+],
   "evaluate_retrieval": true
 },
 
