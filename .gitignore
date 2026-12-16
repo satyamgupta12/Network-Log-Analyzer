@@ -29,3 +29,5 @@ __pycache__/
 .pytest_cache/
 data/qdrant/
 data/qdrant_e2e/
+data/qdrant_backup_v1/
+data/qdrant_e2e_backup_v1/
