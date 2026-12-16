@@ -8,7 +8,7 @@ from log_analyzer.ingestion import ingest_log_file
 from log_analyzer.embeddings import LogEmbedder
 from log_analyzer.vector_store import LogVectorStore
 from log_analyzer.retrieval import LogRetriever
-from log_analyzer.log_ids import generate_log_id
+from log_analyzer.log_ids import generate_point_id
 from log_analyzer.evaluation import (
     precision_at_k,
     recall_at_k,
@@ -19,7 +19,9 @@ from log_analyzer.evaluation import (
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 LOG_FILE = PROJECT_ROOT / "data" / "raw" / "network_logs.log"
-DATASET_FILE = PROJECT_ROOT / "data" / "evaluation" / "golden_dataset.json"
+DATASET_FILE = (
+    PROJECT_ROOT / "data/evaluation/golden_dataset_v2.json"
+)
 
 K_VALUES = [2, 3, 4]
 MAX_K = max(K_VALUES)
@@ -55,8 +57,8 @@ def main():
         raise RuntimeError("No valid network logs found.")
 
     available_ids = {
-        generate_log_id(log)
-        for log in ingestion.logs
+    generate_point_id(log)
+    for log in ingestion.logs
     }
 
     expected_ids = {
@@ -125,7 +127,7 @@ def main():
                 )
 
                 retrieved_ids = [
-                    generate_log_id(result.log)
+                    generate_point_id(result.log)
                     for result in results
                 ]
 

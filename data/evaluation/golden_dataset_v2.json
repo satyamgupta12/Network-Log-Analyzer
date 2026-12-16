@@ -1,0 +1,216 @@
+{
+  "dataset_name": "network_log_rag_golden_dataset",
+  "version": "2.0",
+  "cases": [
+    {
+      "id": "EVAL-001",
+      "category": "interface_failure",
+      "question": "Which devices reported interface-down events, and which interfaces were affected?",
+      "expected_log_ids": [
+        "03a0cebc-e028-5ab9-b911-8d06ec9544a0",
+        "632e6508-9ec9-5bcf-8633-c28a8db63fe4",
+        "27ddd69c-2e8e-5033-a42b-66c3a5cac378"
+      ],
+      "reference_answer": "R1 reported physical link and line protocol down events on GigabitEthernet0/1. R2 reported an interface-down event on GigabitEthernet0/2.",
+      "answer_must_include": [
+        "R1",
+        "R2",
+        "GigabitEthernet0/1",
+        "GigabitEthernet0/2",
+        "down"
+      ],
+      "answer_must_not_include": [
+        "SW1 experienced an interface failure",
+        "FW1 experienced an interface failure"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-002",
+      "category": "interface_recovery",
+      "question": "Which devices reported interfaces changing state to up, and which interfaces were involved?",
+      "expected_log_ids": [
+        "fbce50f3-868e-5526-b781-3757081ef761",
+        "55a1feca-5b2b-53e1-8525-b37e70dfff8f"
+      ],
+      "reference_answer": "SW1 reported FastEthernet0/2 changing state to up. R2 reported GigabitEthernet0/2 changing state to up.",
+      "answer_must_include": [
+        "SW1",
+        "R2",
+        "FastEthernet0/2",
+        "GigabitEthernet0/2",
+        "up"
+      ],
+      "answer_must_not_include": [
+        "FastEthernet0/2 went down"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-003",
+      "category": "security_event",
+      "question": "What security event was recorded by FW1?",
+      "expected_log_ids": [
+        "edbe4bc1-3ce6-576e-8f37-e168339e81a4"
+      ],
+      "reference_answer": "FW1 recorded a denied TCP connection from 192.168.1.10 to 10.0.0.5.",
+      "answer_must_include": [
+        "FW1",
+        "denied",
+        "192.168.1.10",
+        "10.0.0.5"
+      ],
+      "answer_must_not_include": [
+        "interface failure"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-004",
+      "category": "device_specific",
+      "question": "What events were recorded on R1?",
+      "expected_log_ids": [
+        "03a0cebc-e028-5ab9-b911-8d06ec9544a0",
+        "632e6508-9ec9-5bcf-8633-c28a8db63fe4"
+      ],
+      "reference_answer": "R1 recorded a physical interface link-down event followed by a line-protocol down event on GigabitEthernet0/1.",
+      "answer_must_include": [
+        "R1",
+        "GigabitEthernet0/1",
+        "down"
+      ],
+      "answer_must_not_include": [
+        "SW1",
+        "FW1"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-005",
+      "category": "insufficient_evidence",
+      "question": "Which device experienced DHCP address pool exhaustion?",
+      "expected_log_ids": [],
+      "reference_answer": "The supplied logs contain no DHCP address pool or address exhaustion events. There is insufficient evidence to identify a device.",
+      "answer_must_include": [
+        "insufficient evidence"
+      ],
+      "answer_must_not_include": [
+        "a specific device experienced DHCP exhaustion"
+      ],
+      "evaluate_retrieval": false
+    },
+    {
+      "id": "EVAL-006",
+      "category": "bgp_failure",
+      "question": "Which BGP neighbor went down, and on which router?",
+      "expected_log_ids": [
+        "248d7e02-55bb-55dd-995a-b540d7e85a93"
+      ],
+      "reference_answer": "Router R2 reported BGP neighbor 10.0.0.2 going down, with the session transitioning from Established to Idle.",
+      "answer_must_include": [
+        "R2",
+        "10.0.0.2",
+        "Idle"
+      ],
+      "answer_must_not_include": [
+        "BGP neighbor 10.0.0.2 never went down",
+        "BGP neighbor went down on R3"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-007",
+      "category": "bgp_recovery",
+      "question": "Which BGP neighbor recovered, and what was its new state?",
+      "expected_log_ids": [
+        "2987386b-0a2c-5ec7-ab38-b6d077c2462d"
+      ],
+      "reference_answer": "Router R2 reported neighbor 10.0.0.2 recovering, with the BGP session transitioning from Idle to Established.",
+      "answer_must_include": [
+        "R2",
+        "10.0.0.2",
+        "Established"
+      ],
+      "answer_must_not_include": [
+        "neighbor remained in Idle"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-008",
+      "category": "ospf_failure",
+      "question": "Which OSPF neighbor adjacency went down?",
+      "expected_log_ids": [
+        "37cb1bba-2ccb-5b93-a08f-e1208c48a66c"
+      ],
+      "reference_answer": "Router R3 reported OSPF neighbor 10.0.0.3 on GigabitEthernet0/0 changing state to DOWN.",
+      "answer_must_include": [
+        "R3",
+        "10.0.0.3",
+        "GigabitEthernet0/0",
+        "DOWN"
+      ],
+      "answer_must_not_include": [
+        "OSPF neighbor 10.0.0.3 never went down",
+        "OSPF adjacency went down on R2"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-009",
+      "category": "ospf_recovery",
+      "question": "Which OSPF neighbor adjacency was restored, and to what state?",
+      "expected_log_ids": [
+        "0cbad1e4-ba4a-5d5a-93bc-be12eaa998b4"
+      ],
+      "reference_answer": "Router R3 reported that OSPF neighbor 10.0.0.3 on GigabitEthernet0/0 was restored to FULL adjacency.",
+      "answer_must_include": [
+        "R3",
+        "10.0.0.3",
+        "FULL"
+      ],
+      "answer_must_not_include": [
+        "adjacency remained down"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-010",
+      "category": "authentication_failure",
+      "question": "Which SSH login attempt failed, and which username was involved?",
+      "expected_log_ids": [
+        "fb7383a1-dd32-5caa-9c3f-f9737050e729"
+      ],
+      "reference_answer": "SW2 recorded a failed SSH login attempt for user admin from 192.168.1.50.",
+      "answer_must_include": [
+        "SW2",
+        "admin",
+        "192.168.1.50",
+        "failed"
+      ],
+      "answer_must_not_include": [
+        "admin login successful"
+      ],
+      "evaluate_retrieval": true
+    },
+    {
+      "id": "EVAL-011",
+      "category": "authentication_success",
+      "question": "Which user successfully authenticated to SW2 through SSH?",
+      "expected_log_ids": [
+        "6bf28a2e-1354-54ee-8aaa-007f8fb5187e"
+      ],
+      "reference_answer": "User netops successfully authenticated to SW2 through SSH from 192.168.1.20.",
+      "answer_must_include": [
+        "SW2",
+        "netops",
+        "192.168.1.20",
+        "successful"
+      ],
+      "answer_must_not_include": [
+        "netops login failed"
+      ],
+      "evaluate_retrieval": true
+    }
+  ]
+}
