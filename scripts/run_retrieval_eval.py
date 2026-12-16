@@ -1,4 +1,4 @@
-
+import argparse
 import json
 from pathlib import Path
 from statistics import mean
@@ -28,7 +28,18 @@ MAX_K = max(K_VALUES)
 
 
 def main():
+
+    parser = argparse.ArgumentParser(
+        description="Evaluate network log retrieval."
+    )
+    parser.add_argument(
+        "--auto-filter",
+        action="store_true",
+        help="Enable automatic metadata filtering.",
+    )
+    args = parser.parse_args()
     print("\n=== RAG Retrieval Evaluation ===\n")
+    print(f"Automatic filtering: {args.auto_filter}")
 
     # 1. Load evaluation dataset
     with DATASET_FILE.open("r", encoding="utf-8") as file:
@@ -111,6 +122,7 @@ def main():
             retriever = LogRetriever(
                 embedder=embedder,
                 vector_store=vector_store,
+                auto_filter=args.auto_filter,
             )
 
             # 4. Evaluate each question

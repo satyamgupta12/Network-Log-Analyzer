@@ -1,4 +1,4 @@
-
+from log_analyzer.query_understanding import QueryUnderstanding
 from dataclasses import dataclass
 
 from log_analyzer.embeddings import LogEmbedder
@@ -17,9 +17,12 @@ class LogRetriever:
         self,
         embedder: LogEmbedder,
         vector_store: LogVectorStore,
+        auto_filter: bool = True,
     ):
         self.embedder = embedder
         self.vector_store = vector_store
+        self.query_understanding = QueryUnderstanding()
+        self.auto_filter = auto_filter
 
     def retrieve(
         self,
@@ -33,6 +36,14 @@ class LogRetriever:
 
         if not query.strip():
             raise ValueError("Query cannot be empty.")
+        if self.auto_filter:
+            inferred_filters = self.query_understanding.analyze(query)
+
+            if hostname is None:
+                hostname = inferred_filters.hostname
+
+            if facility is None:
+                facility = inferred_filters.facility
 
         query_vector = self.embedder.embed_query(query)
 
