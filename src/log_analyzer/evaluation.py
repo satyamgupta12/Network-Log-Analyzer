@@ -14,7 +14,7 @@ def precision_at_k(
     if not top_k:
         return 0.0
 
-    hits = sum(1 for log_id in top_k if log_id in relevant)
+    hits = len(set(top_k) & relevant)
 
     return hits / k
 
@@ -34,7 +34,7 @@ def recall_at_k(
         raise ValueError("relevant_ids cannot be empty for Recall@K.")
 
     top_k = retrieved_ids[:k]
-    hits = sum(1 for log_id in top_k if log_id in relevant)
+    hits = len(set(top_k) & relevant)
 
     return hits / len(relevant)
 

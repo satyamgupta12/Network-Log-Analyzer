@@ -49,3 +49,20 @@ def test_metrics_reject_invalid_k():
 
     with pytest.raises(ValueError):
         recall_at_k(["A"], ["A"], k=0)
+
+def test_recall_with_duplicate_ids():
+    retrieved = ["A", "A", "B"]
+    relevant = ["A", "B"]
+
+    result = recall_at_k(retrieved, relevant, k=3)
+
+    assert result == 1.0
+
+
+def test_precision_with_duplicate_ids():
+    retrieved = ["A", "A", "B"]
+    relevant = ["A", "B"]
+
+    result = precision_at_k(retrieved, relevant, k=3)
+
+    assert result == 2 / 3
