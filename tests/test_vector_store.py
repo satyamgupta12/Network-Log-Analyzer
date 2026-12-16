@@ -47,3 +47,33 @@ def test_search_with_metadata_filters(tmp_path):
 
     finally:
         store.close()
+
+
+def test_duplicate_log_ingestion(tmp_path):
+    log = parse_log(
+        "2026-11-27T09:15:22Z R1 "
+        "%LINK-3-UPDOWN: Interface GigabitEthernet0/1 down"
+    )
+
+    vector = [1.0] + [0.0] * 383
+
+    store = LogVectorStore(
+        storage_path=str(tmp_path / "qdrant"),
+    )
+
+    try:
+        # First ingestion
+        store.store_logs([log], [vector])
+
+        # Second ingestion of the same log
+        store.store_logs([log], [vector])
+
+        results = store.search(
+            query_vector=vector,
+            limit=10,
+        )
+
+        assert len(results) == 1
+
+    finally:
+        store.close()

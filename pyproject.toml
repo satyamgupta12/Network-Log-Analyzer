@@ -24,3 +24,6 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-root = "src"
 module-name = "log_analyzer"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

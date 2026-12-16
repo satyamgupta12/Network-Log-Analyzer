@@ -1,6 +1,6 @@
 
 from pathlib import Path
-from uuid import uuid4
+from log_analyzer.log_ids import generate_point_id
 
 
 from qdrant_client import QdrantClient, models
@@ -54,7 +54,7 @@ class LogVectorStore:
         for log, vector in zip(logs, vectors):
             points.append(
                 models.PointStruct(
-                    id=str(uuid4()),
+                    id=generate_point_id(log),
                     vector=vector,
                     payload=log.model_dump(mode="json"),
                 )
