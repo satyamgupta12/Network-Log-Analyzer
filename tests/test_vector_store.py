@@ -77,3 +77,67 @@ def test_duplicate_log_ingestion(tmp_path):
 
     finally:
         store.close()
+
+def test_event_state_metadata(tmp_path):
+
+    log = parse_log(
+        "2026-11-27T09:15:22Z R1 %LINK-3-UPDOWN: "
+        "Interface GigabitEthernet0/1, changed state to down"
+    )
+
+    vector = [1.0] + [0.0] * 383
+
+    store = LogVectorStore(
+        storage_path=str(tmp_path / "qdrant")
+    )
+
+    try:
+        store.store_logs([log], [vector])
+
+        results = store.search(
+            query_vector=vector,
+            limit=1,
+        )
+
+        assert len(results) == 1
+
+        assert results[0].payload["event_state"] == "DOWN"
+
+        assert results[0].payload["hostname"] == "R1"
+
+    finally:
+        store.close()
+
+def test_search_with_event_state_filter(tmp_path):
+
+    logs = [
+        parse_log(
+            "2026-11-27T09:15:22Z R1 %LINK-3-UPDOWN: "
+            "Interface GigabitEthernet0/1, changed state to down"
+        ),
+        parse_log(
+            "2026-11-27T09:16:22Z R1 %LINK-3-UPDOWN: "
+            "Interface GigabitEthernet0/1, changed state to up"
+        ),
+    ]
+
+    vector = [1.0] + [0.0] * 383
+    vectors = [vector, vector]
+
+    store = LogVectorStore(
+        storage_path=str(tmp_path / "qdrant")
+    )
+
+    try:
+        store.store_logs(logs, vectors)
+
+        results = store.search(
+            query_vector=vector,
+            event_state="DOWN",
+        )
+
+        assert len(results) == 1
+        assert results[0].payload["event_state"] == "DOWN"
+
+    finally:
+        store.close()

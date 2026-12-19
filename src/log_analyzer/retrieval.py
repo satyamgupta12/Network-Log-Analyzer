@@ -32,6 +32,7 @@ class LogRetriever:
         facility: str | None = None,
         min_severity: int | None = None,
         max_severity: int | None = None,
+        event_state: str | None = None,
     ) -> list[RetrievedLog]:
 
         if not query.strip():
@@ -45,6 +46,9 @@ class LogRetriever:
             if facility is None:
                 facility = inferred_filters.facility
 
+            if event_state is None:
+                event_state = inferred_filters.event_state
+
         query_vector = self.embedder.embed_query(query)
 
         results = self.vector_store.search(
@@ -54,7 +58,8 @@ class LogRetriever:
             facility=facility,
             min_severity=min_severity,
             max_severity=max_severity,
-        )
+            event_state=event_state,
+        )     
 
         return [
             RetrievedLog(

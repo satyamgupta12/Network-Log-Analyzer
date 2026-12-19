@@ -6,6 +6,7 @@ from log_analyzer.log_ids import generate_point_id
 from qdrant_client import QdrantClient, models
 
 from log_analyzer.models import NetworkLog
+from log_analyzer.event_classifier import EventClassifier
 
 
 class LogVectorStore:
@@ -20,6 +21,7 @@ class LogVectorStore:
 
         self.collection_name = collection_name
         self.vector_size = vector_size
+        self.event_classifier = EventClassifier()
 
         self.client = QdrantClient(
             path=str(self.storage_path)
@@ -52,13 +54,20 @@ class LogVectorStore:
         points = []
 
         for log, vector in zip(logs, vectors):
+
+            payload = log.model_dump(mode="json")
+
+            event_state = self.event_classifier.classify(log)
+
+            payload["event_state"] = event_state.value
+
             points.append(
                 models.PointStruct(
-                    id=generate_point_id(log),
-                    vector=vector,
-                    payload=log.model_dump(mode="json"),
-                )
-            )
+                id=generate_point_id(log),
+                vector=vector,
+                payload=payload,
+        )
+    )
 
         self.client.upsert(
             collection_name=self.collection_name,
@@ -76,6 +85,7 @@ class LogVectorStore:
         facility: str | None = None,
         min_severity: int | None = None,
         max_severity: int | None = None,
+        event_state: str | None = None,
     ):
         # Validate severity levels.
         for severity in (min_severity, max_severity):
@@ -118,6 +128,16 @@ class LogVectorStore:
                     ),
                 )
             )
+
+        if event_state is not None:
+            conditions.append(
+            models.FieldCondition(
+                key="event_state",
+                match=models.MatchValue(
+                    value=event_state
+            ),
+        )
+    )
 
         query_filter = (
             models.Filter(must=conditions)
