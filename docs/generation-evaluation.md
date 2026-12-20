@@ -1,4 +1,8 @@
-# Generation evaluation baseline
+# Generation evaluation
+
+**Latest run** · 11/11 passed after the hostname prompt revision. [Compare both runs](#hostname-attribution-experiment).
+
+## Baseline
 
 [Implementation 149e128](https://github.com/satyamgupta12/Network-Log-Analyzer/commit/149e128418bbb771b4462207d4343a6502cdce76) · 20 December 2026
 
@@ -34,8 +38,26 @@ The developer reported 118 passing local tests, including 33 evaluator cases. Th
 - **EVAL-010** identified the failed SSH attempt by admin from 192.168.1.50. Missing SW2 reduced coverage to 3/4.
 - **EVAL-005** retrieved three unrelated logs. The answer declined to identify a device for DHCP exhaustion. “Cannot determine” satisfied the abstention rule despite missing the literal phrase “insufficient evidence”.
 
-## Next experiment
+## Hostname attribution experiment
 
-Ask the model to pair each reported event with its source hostname and log number when supported. Keep the same questions, model, K, filters and scoring rules. Compare both omissions and check all previous passes for regressions. Inspect the cited log for each hostname. A keyword match alone cannot establish that a device was linked to the correct event.
+[Prompt revision 52bef9a](https://github.com/satyamgupta12/Network-Log-Analyzer/commit/52bef9aa842aada224eb1995d680198d0d4767b5) changed only `llm.py`. The original prompt requested log numbers but left the reporting device implicit. Neither failed question explicitly requested that device. The evaluator required it so an operator could trace each event to the right equipment.
+
+The revised prompt asks for the reporting hostname and log number together, separates events across devices and forbids guessing missing hostnames. It also makes insufficient-evidence wording explicit.
+
+| Metric at K=3 | Baseline | Revised prompt |
+|---|---:|---:|
+| Rule-based passes | 9/11 (81.82%) | 11/11 (100%) |
+| Mean required fact coverage, 10 answerable cases | 94.17% | 100% |
+| Correct abstention decisions | 11/11 | 11/11 |
+| Forbidden phrase matches | 0/11 | 0/11 |
+| Execution errors | 0 | 0 |
+
+EVAL-007 now associates R2 with BGP neighbor 10.0.0.2 reaching Established. EVAL-010 names SW2 for the failed admin SSH login from 192.168.1.50. Both answers cite Log 1 in their respective contexts. All nine previous passes held, including the DHCP abstention.
+
+### Interview notes
+
+**How did you choose the fix?** Both answers already contained the requested network details. I kept the rubric fixed and made the device attribution requirement explicit in the prompt.
+
+**What did the gain establish?** The observed pass rate rose 18.18 percentage points on the same development set. One run per prompt cannot isolate sampling variability. A matching keyword does not verify that the cited log supports a claim. Next, test swapped hostnames, missing hostnames and incorrect log numbers against the actual retrieved evidence.
 
 For a stronger benchmark, add unseen questions, several missing-evidence cases and deliberately contradictory answers. Report repeated runs separately. This small development set cannot establish production accuracy.
